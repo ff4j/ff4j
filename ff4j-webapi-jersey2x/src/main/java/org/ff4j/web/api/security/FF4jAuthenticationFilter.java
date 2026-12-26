@@ -24,6 +24,7 @@ import java.io.IOException;
 
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Locale;
 import java.util.Set;
 
 import javax.ws.rs.WebApplicationException;
@@ -94,7 +95,7 @@ public class FF4jAuthenticationFilter implements ContainerRequestFilter {
         }
 
         // Identification of a final user in HTTP-BASIC MODE
-        if (auth.toUpperCase().contains("BASIC")) {
+        if (auth.toUpperCase(Locale.ROOT).contains("BASIC")) {
             byte[] decodedBytes = Base64.getDecoder().decode(auth.replaceFirst("[B|b]asic ", "").getBytes());
             String[] lap = new String(decodedBytes).split(":", 2);
             if (lap == null || lap.length != 2) {

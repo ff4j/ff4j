@@ -23,6 +23,7 @@ package org.ff4j.utils;
 import java.util.HashMap;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -92,8 +93,8 @@ public class MappingUtil {
      */
     public static String mapPropertyType(String pType) {
         if (pType == null) return null;
-        if (PROPERTY_TYPES.containsKey(pType.toLowerCase())) {
-           return PROPERTY_TYPES.get(pType.toLowerCase());
+        if (PROPERTY_TYPES.containsKey(pType.toLowerCase(Locale.ROOT))) {
+           return PROPERTY_TYPES.get(pType.toLowerCase(Locale.ROOT));
         }
         return pType;
     }
