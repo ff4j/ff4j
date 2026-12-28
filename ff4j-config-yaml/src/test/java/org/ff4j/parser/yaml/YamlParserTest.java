@@ -21,9 +21,13 @@ package org.ff4j.parser.yaml;
  */
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 import org.ff4j.conf.FF4jConfiguration;
 import org.ff4j.conf.XmlConfig;
@@ -102,6 +106,43 @@ public class YamlParserTest {
         assertEquals(
                 f3Xml.getPermissions(), 
                 f3Yml.getPermissions());
+    }
+
+    @Test
+    public void should_name_audit_when_value_is_blank() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
+            parse("ff4j:\n  audit:\n"));
+        assertEquals("Invalid YAML File: 'audit' is blank, expected 'true' or 'false'", error.getMessage());
+    }
+
+    @Test
+    public void should_name_autocreate_when_value_is_blank() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
+            parse("ff4j:\n  audit: true\n  autocreate:\n"));
+        assertEquals("Invalid YAML File: 'autocreate' is blank, expected 'true' or 'false'", error.getMessage());
+    }
+
+    @Test
+    public void should_read_audit_and_autocreate() {
+        FF4jConfiguration config = parse("ff4j:\n  audit: true\n  autocreate: true\n");
+        assertTrue(config.isAudit());
+        assertTrue(config.isAutoCreate());
+
+        config = parse("ff4j:\n  audit: false\n  autocreate: false\n");
+        assertFalse(config.isAudit());
+        assertFalse(config.isAutoCreate());
+    }
+
+    @Test
+    public void should_use_defaults_when_audit_and_autocreate_are_missing() {
+        FF4jConfiguration config = parse("ff4j:\n  features:\n  - uid: first\n");
+        assertFalse(config.isAudit());
+        assertFalse(config.isAutoCreate());
+    }
+
+    private static FF4jConfiguration parse(String yaml) {
+        return new YamlParser().parseConfigurationFile(
+                new ByteArrayInputStream(yaml.getBytes(StandardCharsets.UTF_8)));
     }
 
 }

@@ -128,11 +128,11 @@ public class YamlParser implements FF4jConfigurationParser<FF4jConfiguration> {
         if (ff4jYamlMap != null) {
             // Audit
             if (ff4jYamlMap.containsKey(GLOBAL_AUDIT_TAG)) {
-                ff4jConfig.setAudit(Boolean.valueOf(ff4jYamlMap.get(GLOBAL_AUDIT_TAG).toString()));
+                ff4jConfig.setAudit(parseBoolean(ff4jYamlMap, GLOBAL_AUDIT_TAG));
             }
             // AutoCreate
             if (ff4jYamlMap.containsKey(GLOBAL_AUTOCREATE)) {
-                ff4jConfig.setAutoCreate(Boolean.valueOf(ff4jYamlMap.get(GLOBAL_AUTOCREATE).toString()));
+                ff4jConfig.setAutoCreate(parseBoolean(ff4jYamlMap, GLOBAL_AUTOCREATE));
             }
             // Properties
             ff4jConfig.getProperties()
@@ -142,6 +142,24 @@ public class YamlParser implements FF4jConfigurationParser<FF4jConfiguration> {
             parseFeatures(ff4jConfig, (List<Map<String, Object>>) ff4jYamlMap.get(FEATURES_TAG));
         }
         return ff4jConfig;
+    }
+    
+    /**
+     * Read a boolean setting, a key without value (e.g. 'audit:') is loaded as null by the YAML library.
+     *
+     * @param settings
+     *      settings under the ff4j root key
+     * @param key
+     *      setting to read, expected to be present
+     * @return
+     *      value of the setting
+     */
+    private static boolean parseBoolean(Map<?,?> settings, String key) {
+        Object value = settings.get(key);
+        if (null == value) {
+            throw new IllegalArgumentException("Invalid YAML File: '" + key + "' is blank, expected 'true' or 'false'");
+        }
+        return Boolean.parseBoolean(value.toString());
     }
     
     @SuppressWarnings("unchecked")
