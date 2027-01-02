@@ -23,7 +23,6 @@ package org.ff4j.utils;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Date;
@@ -92,6 +91,6 @@ public class TimeUtils {
 	public static String dateToString(Date date,
                          DateTimeFormatter dateTimeFormatter) {
 		return LocalDateTime.ofInstant(date.toInstant(),
-                    ZoneOffset.UTC).format(dateTimeFormatter);
+                    ZoneId.systemDefault()).format(dateTimeFormatter);
 	}
 }
